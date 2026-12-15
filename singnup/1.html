@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>What's Your Name?</title>
+    <link id="favicon" rel="icon" type="image/png" href="https://raw.githubusercontent.com/knox-app/cloud/d235b91b67a58037117f8f0c2d1391ffd209a463/logo/ca81fecf-2d54-4aea-8de0-f189a43e1002.png">
+    <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/knox-app/cloud/d235b91b67a58037117f8f0c2d1391ffd209a463/logo/ca81fecf-2d54-4aea-8de0-f189a43e1002.png">
+    <style>
+        /* CSS Variables matching 1.html, 2.html, verify.html, find.html */
+        :root {
+            --bg-color: #ffffff;
+            --text-primary: #000000;
+            --text-secondary: #555555;
+            --input-border: #dddddd;
+            --input-focus: #000000;
+            --input-bg: #ffffff;
+            --btn-bg: #111111;
+            --btn-text: #ffffff;
+            --btn-hover: #333333;
+            --error-text: #d93025;
+        }
+
+        body.dark {
+            --bg-color: #000000;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --input-border: #3a3a3a;
+            --input-focus: #ffffff;
+            --input-bg: #000000;
+            --btn-bg: #ffffff;
+            --btn-text: #000000;
+            --btn-hover: #e0e0e0;
+            --error-text: #ff8a80;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 400px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .eyebrow {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin: 0 0 10px;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 15px;
+            margin: 0 0 24px;
+            line-height: 1.5;
+        }
+
+        .error-banner {
+            display: none;
+            color: var(--error-text);
+            font-size: 13.5px;
+            line-height: 1.4;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .error-banner.visible {
+            display: block;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .input-group label {
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            background: var(--bg-color);
+            padding: 0 5px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            z-index: 1;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            transition: border-color 0.2s, background-color 0.3s, color 0.3s;
+        }
+
+        .input-field:focus {
+            border-color: var(--input-focus);
+        }
+
+        .input-field.input-error {
+            border-color: var(--error-text);
+        }
+
+        .btn-continue {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--btn-bg);
+            color: var(--btn-text);
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .btn-continue:hover:not(:disabled) {
+            background-color: var(--btn-hover);
+        }
+
+        .btn-continue:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="eyebrow">Create Account</div>
+    <h1>What's Your Name?</h1>
+    <p class="subtitle" id="subtitleText">We will use this to refer to you.</p>
+
+    <div id="errorMessage" class="error-banner" role="alert" aria-live="polite"></div>
+
+    <div class="input-group">
+        <label for="firstName">First name</label>
+        <input
+            type="text"
+            id="firstName"
+            class="input-field"
+            placeholder=""
+            autocomplete="given-name"
+            required
+            autofocus
+        >
+    </div>
+
+    <div class="input-group">
+        <label for="lastName">Last name (optional)</label>
+        <input
+            type="text"
+            id="lastName"
+            class="input-field"
+            placeholder=""
+            autocomplete="family-name"
+        >
+    </div>
+
+    <button class="btn-continue" id="continueBtn">Continue</button>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import {
+        getFirestore,
+        doc,
+        setDoc,
+        getDoc
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    /* ================= FIREBASE ================= */
+    const firebaseConfig = {
+        apiKey: "AIzaSyDPm2za3Ho0Hd8Henuhq0KxAHyUQh-Hi-U",
+        authDomain: "question-metabase.firebaseapp.com",
+        databaseURL: "https://question-metabase-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "question-metabase",
+        storageBucket: "question-metabase.firebasestorage.app",
+        messagingSenderId: "770698198753",
+        appId: "1:770698198753:web:59ae49d78b6013bab5c1a0",
+        measurementId: "G-6ZP1FPMKSJ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    /* ================= URL PARAMS ================= */
+    const params = new URLSearchParams(window.location.search);
+    const rawSession = params.get("session");
+    let session = rawSession ? rawSession.trim() : "";
+    const type = (params.get("type") || "personal").toLowerCase();
+    const continueUrl = params.get("continue") || "";
+    const theme = params.get("theme") ? params.get("theme").toLowerCase() : null;
+    let isSessionBlockedByUsrp = false;
+
+    /* ================= LIVE THEME ================= */
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function applyTheme() {
+        if (theme === "dark" || theme === "d") {
+            document.body.classList.add("dark");
+            return;
+        }
+        if (theme === "light" || theme === "l") {
+            document.body.classList.remove("dark");
+            return;
+        }
+        document.body.classList.toggle("dark", mediaQuery.matches);
+    }
+
+    applyTheme();
+    mediaQuery.addEventListener("change", () => {
+        if (!theme) applyTheme();
+    });
+
+    /* ================= INLINE ERROR HELPERS ================= */
+    const errorEl = document.getElementById("errorMessage");
+    const firstNameInput = document.getElementById("firstName");
+    const lastNameInput = document.getElementById("lastName");
+    const continueBtn = document.getElementById("continueBtn");
+
+    function showError(message, inputEl = null) {
+        if (errorEl) {
+            errorEl.textContent = message;
+            errorEl.classList.add("visible");
+        }
+        if (inputEl) {
+            inputEl.classList.add("input-error");
+        }
+    }
+
+    function clearError() {
+        if (errorEl) {
+            errorEl.textContent = "";
+            errorEl.classList.remove("visible");
+        }
+        firstNameInput.classList.remove("input-error");
+        lastNameInput.classList.remove("input-error");
+    }
+
+    firstNameInput.addEventListener("input", clearError);
+    lastNameInput.addEventListener("input", clearError);
+
+    /* ================= CRYPTO ALPHANUMERIC & USRP (U_sec) ================= */
+    function generateAlphanumeric(length) {
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        let result = "";
+        if (window.crypto && window.crypto.getRandomValues) {
+            const arr = new Uint32Array(length);
+            window.crypto.getRandomValues(arr);
+            for (let i = 0; i < length; i++) {
+                result += chars[arr[i] % chars.length];
+            }
+        } else {
+            for (let i = 0; i < length; i++) {
+                result += chars[Math.floor(Math.random() * chars.length)];
+            }
+        }
+        return result;
+    }
+
+    function readUsrpMap() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem("usrp_map") || "{}");
+            return parsed && typeof parsed === "object" ? parsed : {};
+        } catch {
+            return {};
+        }
+    }
+
+    function getLocalUSec(sessionId) {
+        if (!sessionId) return "";
+        const map = readUsrpMap();
+        return map[sessionId] ? String(map[sessionId]) : "";
+    }
+
+    function saveLocalUSec(sessionId, uSec) {
+        if (!sessionId || !uSec) return;
+        const map = readUsrpMap();
+        map[sessionId] = uSec;
+        localStorage.setItem("usrp_map", JSON.stringify(map));
+    }
+
+    /* ================= SESSION & USRP INIT ================= */
+    async function initSession() {
+        if (!session) {
+            session = generateAlphanumeric(25);
+            const uSec = generateAlphanumeric(50);
+            saveLocalUSec(session, uSec);
+
+            try {
+                const newParams = new URLSearchParams(window.location.search);
+                newParams.set("session", session);
+                if (type) newParams.set("type", type);
+                if (continueUrl) newParams.set("continue", continueUrl);
+                if (theme) newParams.set("theme", theme);
+                const newUrl = `${window.location.pathname}?${newParams.toString()}`;
+                window.history.replaceState({}, "", newUrl);
+            } catch (err) {
+                console.warn("Unable to update URL via replaceState:", err);
+            }
+
+            try {
+                await setDoc(doc(db, "ASPX Keys", session), {
+                    Continue: continueUrl || null,
+                    Created_ON: new Date(),
+                    U_sec: uSec
+                }, { merge: true });
+            } catch (err) {
+                console.error("Session write error:", err);
+            }
+        } else {
+            try {
+                const sessionRef = doc(db, "ASPX Keys", session);
+                const sessionSnap = await getDoc(sessionRef);
+
+                if (sessionSnap.exists()) {
+                    const sessionData = sessionSnap.data();
+                    const serverUSec = sessionData["U_sec"] ? String(sessionData["U_sec"]).trim() : "";
+
+                    if (serverUSec) {
+                        const localUSec = getLocalUSec(session);
+                        if (!localUSec || localUSec !== serverUSec) {
+                            isSessionBlockedByUsrp = true;
+                            firstNameInput.disabled = true;
+                            lastNameInput.disabled = true;
+                            continueBtn.disabled = true;
+                            showError("Security verification failed: Unauthorized device for this session.");
+                            return;
+                        }
+                    } else {
+                        const uSec = getLocalUSec(session) || generateAlphanumeric(50);
+                        saveLocalUSec(session, uSec);
+                        await setDoc(sessionRef, { U_sec: uSec }, { merge: true });
+                    }
+                } else {
+                    const uSec = getLocalUSec(session) || generateAlphanumeric(50);
+                    saveLocalUSec(session, uSec);
+                    await setDoc(sessionRef, {
+                        Continue: continueUrl || null,
+                        Created_ON: new Date(),
+                        U_sec: uSec
+                    }, { merge: true });
+                }
+            } catch (err) {
+                console.error("USRP session check failed:", err);
+            }
+        }
+    }
+
+    initSession();
+
+    /* ================= SUBMIT ================= */
+    async function submitData() {
+        if (isSessionBlockedByUsrp) {
+            showError("Security verification failed: Unauthorized device for this session.");
+            return;
+        }
+
+        clearError();
+        const firstName = firstNameInput.value.trim();
+        const lastName = lastNameInput.value.trim();
+
+        if (!firstName) {
+            showError("First name is required", firstNameInput);
+            firstNameInput.focus();
+            return;
+        }
+
+        let familyValue = "no";
+        if (type === "kids") familyValue = "commit";
+        if (type === "business") familyValue = "workspace";
+
+        continueBtn.disabled = true;
+        continueBtn.textContent = "Saving...";
+
+        try {
+            if (!session) {
+                session = generateAlphanumeric(25);
+            }
+
+            const uSec = getLocalUSec(session) || generateAlphanumeric(50);
+            saveLocalUSec(session, uSec);
+
+            await setDoc(
+                doc(db, "ASPX Keys", session),
+                {
+                    "First Name": firstName,
+                    "Last Name": lastName,
+                    "Type": type,
+                    "Family": familyValue,
+                    "Continue": continueUrl || null,
+                    "continue": continueUrl || null,
+                    "Created_ON": new Date(),
+                    "timestamp": new Date(),
+                    "U_sec": uSec
+                },
+                { merge: true }
+            );
+
+            // Redirect transferring only the session ID
+            window.location.href = `birthday?session=${encodeURIComponent(session)}`;
+        } catch (error) {
+            console.error("Error:", error);
+            showError("Database connection error. Please try again.");
+            continueBtn.disabled = false;
+            continueBtn.textContent = "Continue";
+        }
+    }
+
+    /* ================= EVENTS ================= */
+    firstNameInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            lastNameInput.focus();
+        }
+    });
+
+    lastNameInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            submitData();
+        }
+    });
+
+    continueBtn.addEventListener("click", submitData);
+</script>
+
+</body>
+</html>
