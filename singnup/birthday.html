@@ -1,190 +1,248 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Birthday and Gender</title>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>When is your birthday?</title>
+    <link id="favicon" rel="icon" type="image/png" href="https://raw.githubusercontent.com/knox-app/cloud/d235b91b67a58037117f8f0c2d1391ffd209a463/logo/ca81fecf-2d54-4aea-8de0-f189a43e1002.png">
+    <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/knox-app/cloud/d235b91b67a58037117f8f0c2d1391ffd209a463/logo/ca81fecf-2d54-4aea-8de0-f189a43e1002.png">
     <style>
+        /* CSS Variables matching 1.html, 2.html, name.html, verify.html */
         :root {
             --bg-color: #ffffff;
             --text-primary: #000000;
             --text-secondary: #555555;
-            --input-border: #c4c4c4;
+            --input-border: #dddddd;
             --input-focus: #000000;
             --input-bg: #ffffff;
-            --btn-bg: #000000;
+            --btn-bg: #111111;
             --btn-text: #ffffff;
             --btn-hover: #333333;
             --error-text: #d93025;
-            --overlay-bg: rgba(0, 0, 0, 0.5);
         }
 
         body.dark {
             --bg-color: #000000;
             --text-primary: #ffffff;
             --text-secondary: #aaaaaa;
-            --input-border: #555555;
+            --input-border: #3a3a3a;
             --input-focus: #ffffff;
-            --input-bg: #000000; /* Set inside input box background to black */
+            --input-bg: #000000;
             --btn-bg: #ffffff;
             --btn-text: #000000;
             --btn-hover: #e0e0e0;
-            --error-text: #ff6b6b;
-            --overlay-bg: rgba(255, 255, 255, 0.1);
+            --error-text: #ff8a80;
         }
 
-        * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
-        
-        body { 
-            background-color: var(--bg-color); 
-            display: flex; justify-content: center; align-items: center; 
-            height: 100vh; margin: 0; color: var(--text-primary);
-            transition: background-color 0.3s, color 0.3s;
+        * {
+            box-sizing: border-box;
         }
 
-        .container { width: 100%; max-width: 400px; padding: 25px; text-align: center; }
-        
-        h1 { 
-            font-size: 32px; 
-            font-weight: 600; 
-            margin-bottom: 15px; 
-            color: var(--text-primary); 
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
-        /* Mobile specific heading adjustment for 2 lines */
-        @media (max-width: 480px) {
-            h1 {
-                font-size: 26px; /* Slightly smaller to fit nicely */
-                line-height: 1.3;
-                text-wrap: balance; /* Forces balanced multi-line text */
-                padding: 0 10px;
-            }
+        .container {
+            width: 90%;
+            max-width: 400px;
+            padding: 20px;
+            text-align: center;
         }
 
-        p { color: var(--text-secondary); font-size: 15px; margin-bottom: 35px; line-height: 1.4; }
-        
-        .input-group { position: relative; margin-bottom: 22px; text-align: left; }
-        
-        .label { 
-            position: absolute; top: -10px; left: 20px; 
-            background: var(--bg-color); padding: 0 5px; 
-            font-size: 12px; color: var(--text-secondary); z-index: 1; 
+        .eyebrow {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
         }
-        
-        .dob-flex { display: flex; gap: 12px; }
-        
-        .input-field { 
-            width: 100%; padding: 14px 20px; 
-            border: 1px solid var(--input-border); border-radius: 50px; 
-            font-size: 16px; outline: none; background-color: var(--input-bg);
-            color: var(--text-primary); transition: border 0.2s; 
-        }
-        
-        .input-field:focus { border-color: var(--input-focus); border-width: 1.5px; }
 
-        select.input-field { appearance: none; -webkit-appearance: none; -moz-appearance: none; cursor: pointer; }
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin: 0 0 10px;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
 
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-        input[type="number"] { -moz-appearance: textfield; }
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 15px;
+            margin: 0 0 24px;
+            line-height: 1.5;
+        }
 
-        .btn-continue { 
-            width: 100%; padding: 15px; background-color: var(--btn-bg); 
-            color: var(--btn-text); border: none; border-radius: 50px; 
-            font-size: 16px; font-weight: 600; cursor: pointer; 
-            margin-top: 15px; transition: background-color 0.2s;
+        .error-banner {
+            display: none;
+            color: var(--error-text);
+            font-size: 13.5px;
+            line-height: 1.4;
+            margin-bottom: 16px;
+            text-align: left;
         }
-        
-        .btn-continue:hover { background-color: var(--btn-hover); }
-        .error-text { color: var(--error-text); font-size: 13px; margin-top: 5px; display: none; text-align: left; padding-left: 20px; }
 
-        /* Custom Modal Styling */
-        .modal-overlay {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: var(--overlay-bg); backdrop-filter: blur(3px);
-            z-index: 100; justify-content: center; align-items: center;
+        .error-banner.visible {
+            display: block;
         }
-        .modal-box {
-            background: var(--bg-color); color: var(--text-primary);
-            padding: 30px 25px; border-radius: 24px; width: 90%; max-width: 380px;
-            text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+
+        .dob-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr 1.1fr;
+            gap: 10px;
+            margin-bottom: 18px;
         }
-        .modal-box p { margin-bottom: 25px; font-size: 16px; color: var(--text-primary); line-height: 1.5; }
-        .modal-btn {
-            width: 100%; padding: 14px; margin-bottom: 10px; border-radius: 50px;
-            font-size: 15px; font-weight: 600; cursor: pointer; border: none;
+
+        .input-group {
+            position: relative;
+            text-align: left;
         }
-        .btn-primary { background: var(--btn-bg); color: var(--btn-text); }
-        .btn-secondary { background: transparent; border: 1.5px solid var(--input-border); color: var(--text-primary); }
+
+        .input-group label {
+            position: absolute;
+            top: -10px;
+            left: 12px;
+            background: var(--bg-color);
+            padding: 0 5px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            z-index: 1;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 16px 12px;
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            transition: border-color 0.2s, background-color 0.3s, color 0.3s;
+        }
+
+        select.input-field {
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            padding-right: 28px;
+            background-image: linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%),
+                              linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
+            background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+            background-size: 5px 5px, 5px 5px;
+            background-repeat: no-repeat;
+        }
+
+        .input-field:focus {
+            border-color: var(--input-focus);
+        }
+
+        .input-field.input-error {
+            border-color: var(--error-text);
+        }
+
+        .btn-continue {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--btn-bg);
+            color: var(--btn-text);
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .btn-continue:hover:not(:disabled) {
+            background-color: var(--btn-hover);
+        }
+
+        .btn-continue:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1 id="main-heading">Let's confirm your age</h1>
-    <p id="sub-text">This helps us personalize your experience...</p>
+    <div class="eyebrow">Create Account</div>
+    <h1>When is your birthday?</h1>
+    <p class="subtitle">Your birthday helps us make your experience more personal and relevant</p>
 
-    <div class="dob-flex">
-        <div class="input-group" style="flex: 1;">
-            <span class="label">Day</span>
-            <input type="number" id="day" class="input-field" placeholder="DD" oninput="if(this.value.length > 2) this.value = this.value.slice(0, 2);">
+    <div id="errorMessage" class="error-banner" role="alert" aria-live="polite"></div>
+
+    <div class="dob-grid">
+        <div class="input-group">
+            <label for="dobDay">Day</label>
+            <input
+                type="text"
+                id="dobDay"
+                class="input-field"
+                inputmode="numeric"
+                maxlength="2"
+                placeholder="DD"
+                autocomplete="bday-day"
+                autofocus
+            >
         </div>
-        
-        <div class="input-group" style="flex: 2;">
-            <span class="label">Month</span>
-            <select id="month" class="input-field">
-                <option value="01">January</option>
-                <option value="02">February</option>
-                <option value="03">March</option>
-                <option value="04">April</option>
-                <option value="05">May</option>
-                <option value="06">June</option>
-                <option value="07">July</option>
-                <option value="08">August</option>
-                <option value="09">September</option>
+
+        <div class="input-group">
+            <label for="dobMonth">Month</label>
+            <select id="dobMonth" class="input-field" autocomplete="bday-month">
+                <option value="">Month</option>
+                <option value="1">January</option>
+                <option value="2">February</option>
+                <option value="3">March</option>
+                <option value="4">April</option>
+                <option value="5">May</option>
+                <option value="6">June</option>
+                <option value="7">July</option>
+                <option value="8">August</option>
+                <option value="9">September</option>
                 <option value="10">October</option>
                 <option value="11">November</option>
                 <option value="12">December</option>
             </select>
         </div>
 
-        <div class="input-group" style="flex: 1.5;">
-            <span class="label">Year</span>
-            <input type="number" id="year" class="input-field" placeholder="YYYY" oninput="if(this.value.length > 4) this.value = this.value.slice(0, 4);">
+        <div class="input-group">
+            <label for="dobYear">Year</label>
+            <input
+                type="text"
+                id="dobYear"
+                class="input-field"
+                inputmode="numeric"
+                maxlength="4"
+                placeholder="YYYY"
+                autocomplete="bday-year"
+            >
         </div>
     </div>
 
-    <div class="input-group">
-        <span class="label">Gender</span>
-        <select id="gender" class="input-field">
-            <option value="" disabled selected>Select Gender</option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-            <option value="Rather Not To Say">Rather Not To Say</option>
-        </select>
-    </div>
-
-    <div id="error" class="error-text">Please enter valid details.</div>
-    <button id="nextBtn" class="btn-continue">Continue</button>
-</div>
-
-<div id="modalOverlay" class="modal-overlay">
-    <div class="modal-box">
-        <p id="modalText">Message goes here</p>
-        <button id="modalBtnA" class="modal-btn btn-primary">Option A</button>
-        <button id="modalBtnB" class="modal-btn btn-secondary">Option B</button>
-    </div>
+    <button class="btn-continue" id="continueBtn">Continue</button>
 </div>
 
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getFirestore, doc, getDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import {
+        getFirestore,
+        doc,
+        setDoc,
+        getDoc
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
+    /* ================= FIREBASE ================= */
     const firebaseConfig = {
         apiKey: "AIzaSyDPm2za3Ho0Hd8Henuhq0KxAHyUQh-Hi-U",
         authDomain: "question-metabase.firebaseapp.com",
@@ -199,9 +257,12 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const sessionId = urlParams.get('session');
-    let theme = urlParams.get("theme") ? urlParams.get("theme").toLowerCase() : null;
+    /* ================= URL PARAMS ================= */
+    const params = new URLSearchParams(window.location.search);
+    const rawSession = params.get("session");
+    let session = rawSession ? rawSession.trim() : "";
+    const theme = params.get("theme") ? params.get("theme").toLowerCase() : null;
+    let isSessionBlockedByUsrp = false;
 
     /* ================= LIVE THEME ================= */
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
@@ -215,174 +276,285 @@
             document.body.classList.remove("dark");
             return;
         }
-        if (mediaQuery.matches) {
-            document.body.classList.add("dark");
-        } else {
-            document.body.classList.remove("dark");
-        }
+        document.body.classList.toggle("dark", mediaQuery.matches);
     }
 
     applyTheme();
-
     mediaQuery.addEventListener("change", () => {
-        if (!theme) {
-            applyTheme();
-        }
+        if (!theme) applyTheme();
     });
 
-    /* ================= FIREBASE LOGIC ================= */
-    let currentType = "";
-    let userFirstName = "";
-    let continueUrl = "";
-    const docRef = sessionId ? doc(db, "ASPX Keys", sessionId) : null;
+    /* ================= INLINE ERROR HELPERS ================= */
+    const errorEl = document.getElementById("errorMessage");
+    const dayInput = document.getElementById("dobDay");
+    const monthSelect = document.getElementById("dobMonth");
+    const yearInput = document.getElementById("dobYear");
+    const continueBtn = document.getElementById("continueBtn");
 
-    if (docRef) {
-        getDoc(docRef).then((docSnap) => {
-            if (docSnap.exists()) {
-                const data = docSnap.data();
-                currentType = data["Type"];
-                userFirstName = data["First Name"]; 
-                continueUrl = data.continue || "/"; 
+    function showError(message, fieldEl = null) {
+        if (errorEl) {
+            errorEl.textContent = message;
+            errorEl.classList.add("visible");
+        }
+        if (fieldEl) {
+            fieldEl.classList.add("input-error");
+        }
+    }
 
-                const heading = document.getElementById("main-heading");
-                const subText = document.getElementById("sub-text");
+    function clearError() {
+        if (errorEl) {
+            errorEl.textContent = "";
+            errorEl.classList.remove("visible");
+        }
+        dayInput.classList.remove("input-error");
+        monthSelect.classList.remove("input-error");
+        yearInput.classList.remove("input-error");
+    }
 
-                if (currentType === "personal" || currentType === "business" || currentType === "kids") {
-                    heading.innerText = "Let’s Confirm Some of Your Basic Information";
-                }
+    [dayInput, monthSelect, yearInput].forEach((el) => {
+        el.addEventListener("input", clearError);
+        el.addEventListener("change", clearError);
+    });
 
-                if (currentType === "kids") {
-                    subText.innerText = `Enter ${userFirstName}'s birthday and gender`;
-                } else if (currentType === "personal" || currentType === "business") {
-                    subText.innerText = "Enter Your birthday & Gender";
-                }
+    /* ================= CRYPTO ALPHANUMERIC & USRP (U_sec) ================= */
+    function generateAlphanumeric(length) {
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        let result = "";
+        if (window.crypto && window.crypto.getRandomValues) {
+            const arr = new Uint32Array(length);
+            window.crypto.getRandomValues(arr);
+            for (let i = 0; i < length; i++) {
+                result += chars[arr[i] % chars.length];
             }
-        }).catch((error) => console.error("Error fetching doc: ", error));
-    }
-
-    // Disable Arrow Up/Down Keys on Number Inputs
-    document.querySelectorAll('input[type="number"]').forEach(input => {
-        input.addEventListener('keydown', function(e) {
-            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                e.preventDefault();
+        } else {
+            for (let i = 0; i < length; i++) {
+                result += chars[Math.floor(Math.random() * chars.length)];
             }
-        });
-    });
-
-    const modalOverlay = document.getElementById('modalOverlay');
-    const modalText = document.getElementById('modalText');
-    const modalBtnA = document.getElementById('modalBtnA');
-    const modalBtnB = document.getElementById('modalBtnB');
-
-    // Robust Date Validation (Leap Years & Correct Days Per Month)
-    function isValidDate(day, month, year) {
-        const d = parseInt(day, 10);
-        const m = parseInt(month, 10);
-        const y = parseInt(year, 10);
-        
-        if (isNaN(d) || isNaN(m) || isNaN(y)) return false;
-        
-        const isLeapYear = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
-        const daysInMonth = [31, isLeapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-        
-        return d > 0 && d <= daysInMonth[m - 1];
+        }
+        return result;
     }
 
-    // Robust Age Calculation
-    function calculateAge(day, month, year) {
-        const today = new Date();
-        const birthDate = new Date(year, month - 1, day);
-        let age = today.getFullYear() - birthDate.getFullYear();
-        const mDiff = today.getMonth() - birthDate.getMonth();
-        if (mDiff < 0 || (mDiff === 0 && today.getDate() < birthDate.getDate())) {
-            age--;
-        }
-        return age;
-    }
-
-    function showError(message) {
-        const errorDiv = document.getElementById('error');
-        errorDiv.innerText = message;
-        errorDiv.style.display = 'block';
-    }
-
-    const getFormattedDate = () => `${document.getElementById('day').value}/${document.getElementById('month').value}/${document.getElementById('year').value}`;
-
-    document.getElementById('nextBtn').addEventListener('click', async () => {
-        document.getElementById('error').style.display = 'none';
-
-        const day = document.getElementById('day').value;
-        const month = document.getElementById('month').value;
-        const year = document.getElementById('year').value;
-        const gender = document.getElementById('gender').value;
-
-        // Calendar Logic Check
-        if (day.length === 0 || year.length !== 4 || !isValidDate(day, month, year)) {
-            showError("Please enter a valid calendar date.");
-            return;
-        }
-
-        if (!gender) {
-            showError("Please select a gender.");
-            return;
-        }
-
-        const age = calculateAge(day, month, year);
-
-        // Fixed Grammar and Logic for Kids Account
-        if (currentType === "kids" && age >= 15) {
-            modalText.innerText = `We noticed that ${userFirstName || 'this user'} is 15 or older. Would you like to switch to a Personal Account?`;
-            modalBtnA.innerText = "Continue with Kids Account";
-            modalBtnB.innerText = "Switch to Personal Account";
-            
-            modalBtnA.onclick = () => saveAndProceed({}); 
-            modalBtnB.onclick = () => saveAndProceed({ "Type": "personal", "Family": "no" }); 
-            
-            modalOverlay.style.display = 'flex';
-            return;
-        }
-
-        // Fixed Grammar and Logic for Personal Account
-        if (currentType === "personal" && age < 15) {
-            modalText.innerText = "We noticed that you are under 15 years old. Would you like to switch to a Kids Account?";
-            modalBtnA.innerText = "Switch to Kids Account";
-            modalBtnB.innerText = "Cancel";
-            
-            modalBtnA.onclick = () => saveAndProceed({ "Type": "kids", "Family": "commit database" });
-            modalBtnB.onclick = async () => {
-                try {
-                    await deleteDoc(docRef);
-                    window.location.href = continueUrl; 
-                } catch (e) {
-                    console.error("Delete Error: ", e);
-                }
-            };
-            
-            modalOverlay.style.display = 'flex';
-            return;
-        }
-
-        saveAndProceed({});
-    });
-
-    async function saveAndProceed(additionalData) {
+    function readUsrpMap() {
         try {
-            const baseData = {
-                "Date of Birth": getFormattedDate(),
-                "Gender": document.getElementById('gender').value,
-                updatedAt: serverTimestamp()
-            };
-            
-            const finalData = { ...baseData, ...additionalData };
-
-            await updateDoc(docRef, finalData);
-            window.location.href = `username?session=${sessionId}`;
-            
-        } catch (e) {
-            console.error("Update Error: ", e);
-            alert("Session expired or invalid document ID.");
+            const parsed = JSON.parse(localStorage.getItem("usrp_map") || "{}");
+            return parsed && typeof parsed === "object" ? parsed : {};
+        } catch {
+            return {};
         }
     }
+
+    function getLocalUSec(sessionId) {
+        if (!sessionId) return "";
+        const map = readUsrpMap();
+        return map[sessionId] ? String(map[sessionId]) : "";
+    }
+
+    function saveLocalUSec(sessionId, uSec) {
+        if (!sessionId || !uSec) return;
+        const map = readUsrpMap();
+        map[sessionId] = uSec;
+        localStorage.setItem("usrp_map", JSON.stringify(map));
+    }
+
+    /* ================= SESSION & USRP INIT ================= */
+    async function initSession() {
+        if (!session) {
+            session = generateAlphanumeric(25);
+            const uSec = generateAlphanumeric(50);
+            saveLocalUSec(session, uSec);
+
+            try {
+                const newParams = new URLSearchParams(window.location.search);
+                newParams.set("session", session);
+                if (theme) newParams.set("theme", theme);
+                const newUrl = `${window.location.pathname}?${newParams.toString()}`;
+                window.history.replaceState({}, "", newUrl);
+            } catch (err) {
+                console.warn("Unable to update URL via replaceState:", err);
+            }
+
+            try {
+                await setDoc(doc(db, "ASPX Keys", session), {
+                    Created_ON: new Date(),
+                    U_sec: uSec
+                }, { merge: true });
+            } catch (err) {
+                console.error("Session write error:", err);
+            }
+        } else {
+            try {
+                const sessionRef = doc(db, "ASPX Keys", session);
+                const sessionSnap = await getDoc(sessionRef);
+
+                if (sessionSnap.exists()) {
+                    const sessionData = sessionSnap.data();
+                    const serverUSec = sessionData["U_sec"] ? String(sessionData["U_sec"]).trim() : "";
+
+                    if (serverUSec) {
+                        const localUSec = getLocalUSec(session);
+                        if (!localUSec || localUSec !== serverUSec) {
+                            isSessionBlockedByUsrp = true;
+                            dayInput.disabled = true;
+                            monthSelect.disabled = true;
+                            yearInput.disabled = true;
+                            continueBtn.disabled = true;
+                            showError("Security verification failed: Unauthorized device for this session.");
+                            return;
+                        }
+                    } else {
+                        const uSec = getLocalUSec(session) || generateAlphanumeric(50);
+                        saveLocalUSec(session, uSec);
+                        await setDoc(sessionRef, { U_sec: uSec }, { merge: true });
+                    }
+                } else {
+                    const uSec = getLocalUSec(session) || generateAlphanumeric(50);
+                    saveLocalUSec(session, uSec);
+                    await setDoc(sessionRef, {
+                        Created_ON: new Date(),
+                        U_sec: uSec
+                    }, { merge: true });
+                }
+            } catch (err) {
+                console.error("USRP session check failed:", err);
+            }
+        }
+    }
+
+    initSession();
+
+    /* ================= DATE VALIDATION & SUBMIT ================= */
+    function isValidCalendarDate(day, month, year) {
+        const currentYear = new Date().getFullYear();
+        if (!Number.isInteger(day) || !Number.isInteger(month) || !Number.isInteger(year)) return false;
+        if (year < 1900 || year > currentYear) return false;
+        if (month < 1 || month > 12) return false;
+        if (day < 1 || day > 31) return false;
+
+        const d = new Date(year, month - 1, day);
+        if (
+            d.getFullYear() !== year ||
+            d.getMonth() !== month - 1 ||
+            d.getDate() !== day
+        ) {
+            return false;
+        }
+
+        const today = new Date();
+        today.setHours(23, 59, 59, 999);
+        if (d > today) return false;
+
+        return true;
+    }
+
+    async function submitBirthday() {
+        if (isSessionBlockedByUsrp) {
+            showError("Security verification failed: Unauthorized device for this session.");
+            return;
+        }
+
+        clearError();
+
+        const dayRaw = dayInput.value.trim();
+        const monthRaw = monthSelect.value.trim();
+        const yearRaw = yearInput.value.trim();
+
+        if (!dayRaw || !/^\d{1,2}$/.test(dayRaw)) {
+            showError("Please enter a valid day (1–31).", dayInput);
+            dayInput.focus();
+            return;
+        }
+
+        if (!monthRaw) {
+            showError("Please select your birth month.", monthSelect);
+            monthSelect.focus();
+            return;
+        }
+
+        if (!yearRaw || !/^\d{4}$/.test(yearRaw)) {
+            showError("Please enter a valid 4-digit year.", yearInput);
+            yearInput.focus();
+            return;
+        }
+
+        const day = parseInt(dayRaw, 10);
+        const month = parseInt(monthRaw, 10);
+        const year = parseInt(yearRaw, 10);
+
+        if (!isValidCalendarDate(day, month, year)) {
+            showError("Please enter a valid birthday.", dayInput);
+            monthSelect.classList.add("input-error");
+            yearInput.classList.add("input-error");
+            return;
+        }
+
+        const formattedDob = `${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}/${year}`;
+
+        continueBtn.disabled = true;
+        continueBtn.textContent = "Saving...";
+
+        try {
+            if (!session) {
+                session = generateAlphanumeric(25);
+            }
+
+            const uSec = getLocalUSec(session) || generateAlphanumeric(50);
+            saveLocalUSec(session, uSec);
+
+            await setDoc(
+                doc(db, "ASPX Keys", session),
+                {
+                    "Date of Birth": formattedDob,
+                    "U_sec": uSec
+                },
+                { merge: true }
+            );
+
+            // Redirect to next step transferring only session ID (plus theme if present)
+            let nextUrl = `gender?session=${encodeURIComponent(session)}`;
+            if (theme) nextUrl += `&theme=${encodeURIComponent(theme)}`;
+            window.location.href = nextUrl;
+        } catch (error) {
+            console.error("Birthday save error:", error);
+            showError("Database connection error. Please try again.");
+            continueBtn.disabled = false;
+            continueBtn.textContent = "Continue";
+        }
+    }
+
+    /* ================= EVENTS ================= */
+    dayInput.addEventListener("input", () => {
+        dayInput.value = dayInput.value.replace(/\D/g, "");
+        if (dayInput.value.length === 2) {
+            monthSelect.focus();
+        }
+    });
+
+    yearInput.addEventListener("input", () => {
+        yearInput.value = yearInput.value.replace(/\D/g, "");
+    });
+
+    dayInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            monthSelect.focus();
+        }
+    });
+
+    monthSelect.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            yearInput.focus();
+        }
+    });
+
+    yearInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            submitBirthday();
+        }
+    });
+
+    continueBtn.addEventListener("click", submitBirthday);
 </script>
 
 </body>
