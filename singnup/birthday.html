@@ -3,11 +3,10 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>When is your birthday?</title>
+    <title>Basic Information</title>
     <link id="favicon" rel="icon" type="image/png" href="https://raw.githubusercontent.com/knox-app/cloud/d235b91b67a58037117f8f0c2d1391ffd209a463/logo/ca81fecf-2d54-4aea-8de0-f189a43e1002.png">
     <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/knox-app/cloud/d235b91b67a58037117f8f0c2d1391ffd209a463/logo/ca81fecf-2d54-4aea-8de0-f189a43e1002.png">
     <style>
-        /* CSS Variables matching 1.html, 2.html, name.html, verify.html */
         :root {
             --bg-color: #ffffff;
             --text-primary: #000000;
@@ -66,7 +65,7 @@
         }
 
         h1 {
-            font-size: 28px;
+            font-size: 26px;
             font-weight: 600;
             margin: 0 0 10px;
             color: var(--text-primary);
@@ -75,7 +74,7 @@
 
         .subtitle {
             color: var(--text-secondary);
-            font-size: 15px;
+            font-size: 14.5px;
             margin: 0 0 24px;
             line-height: 1.5;
         }
@@ -95,20 +94,25 @@
 
         .dob-grid {
             display: grid;
-            grid-template-columns: 1fr 1.4fr 1.1fr;
+            grid-template-columns: 1fr 1.25fr 1fr;
             gap: 10px;
             margin-bottom: 18px;
         }
 
         .input-group {
             position: relative;
+            margin-bottom: 18px;
             text-align: left;
+        }
+
+        .dob-grid .input-group {
+            margin-bottom: 0;
         }
 
         .input-group label {
             position: absolute;
             top: -10px;
-            left: 12px;
+            left: 14px;
             background: var(--bg-color);
             padding: 0 5px;
             font-size: 12px;
@@ -119,26 +123,16 @@
 
         .input-field {
             width: 100%;
-            padding: 16px 12px;
+            padding: 15px 14px;
             border: 1px solid var(--input-border);
             border-radius: 12px;
-            font-size: 16px;
+            font-size: 15.5px;
             outline: none;
             background-color: var(--input-bg);
             color: var(--text-primary);
             transition: border-color 0.2s, background-color 0.3s, color 0.3s;
-        }
-
-        select.input-field {
             appearance: none;
             -webkit-appearance: none;
-            cursor: pointer;
-            padding-right: 28px;
-            background-image: linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%),
-                              linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
-            background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
-            background-size: 5px 5px, 5px 5px;
-            background-repeat: no-repeat;
         }
 
         .input-field:focus {
@@ -147,6 +141,22 @@
 
         .input-field.input-error {
             border-color: var(--error-text);
+        }
+
+        .select-wrap::after {
+            content: "▾";
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            color: var(--text-secondary);
+            pointer-events: none;
+        }
+
+        .select-wrap .input-field {
+            padding-right: 28px;
+            cursor: pointer;
         }
 
         .btn-continue {
@@ -177,8 +187,8 @@
 
 <div class="container">
     <div class="eyebrow">Create Account</div>
-    <h1>When is your birthday?</h1>
-    <p class="subtitle">Your birthday helps us make your experience more personal and relevant</p>
+    <h1 id="headingText">Hi, Lets Know more about you</h1>
+    <p class="subtitle">Your birthday and gender helps us make your experience more personal and relevant</p>
 
     <div id="errorMessage" class="error-banner" role="alert" aria-live="polite"></div>
 
@@ -193,11 +203,10 @@
                 maxlength="2"
                 placeholder="DD"
                 autocomplete="bday-day"
-                autofocus
             >
         </div>
 
-        <div class="input-group">
+        <div class="input-group select-wrap">
             <label for="dobMonth">Month</label>
             <select id="dobMonth" class="input-field" autocomplete="bday-month">
                 <option value="">Month</option>
@@ -230,6 +239,28 @@
         </div>
     </div>
 
+    <div class="input-group select-wrap">
+        <label for="genderSelect">Gender</label>
+        <select id="genderSelect" class="input-field">
+            <option value="">Select gender</option>
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+            <option value="Rather not say">Rather not say</option>
+            <option value="Custom">Custom</option>
+        </select>
+    </div>
+
+    <div class="input-group" id="customGenderGroup" style="display: none;">
+        <label for="customGenderInput">Specify gender</label>
+        <input
+            type="text"
+            id="customGenderInput"
+            class="input-field"
+            placeholder="Enter your gender"
+            autocomplete="off"
+        >
+    </div>
+
     <button class="btn-continue" id="continueBtn">Continue</button>
 </div>
 
@@ -238,9 +269,12 @@
     import {
         getFirestore,
         doc,
-        setDoc,
-        getDoc
+        getDoc,
+        setDoc
     } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    // Change this target route if your next signup page has a different name
+    const NEXT_SIGNUP_PAGE = "email";
 
     /* ================= FIREBASE ================= */
     const firebaseConfig = {
@@ -250,8 +284,7 @@
         projectId: "question-metabase",
         storageBucket: "question-metabase.firebasestorage.app",
         messagingSenderId: "770698198753",
-        appId: "1:770698198753:web:59ae49d78b6013bab5c1a0",
-        measurementId: "G-6ZP1FPMKSJ"
+        appId: "1:770698198753:web:59ae49d78b6013bab5c1a0"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -260,7 +293,7 @@
     /* ================= URL PARAMS ================= */
     const params = new URLSearchParams(window.location.search);
     const rawSession = params.get("session");
-    let session = rawSession ? rawSession.trim() : "";
+    const session = rawSession ? rawSession.trim() : "";
     const theme = params.get("theme") ? params.get("theme").toLowerCase() : null;
     let isSessionBlockedByUsrp = false;
 
@@ -289,51 +322,41 @@
     const dayInput = document.getElementById("dobDay");
     const monthSelect = document.getElementById("dobMonth");
     const yearInput = document.getElementById("dobYear");
+    const genderSelect = document.getElementById("genderSelect");
+    const customGenderGroup = document.getElementById("customGenderGroup");
+    const customGenderInput = document.getElementById("customGenderInput");
     const continueBtn = document.getElementById("continueBtn");
 
     function showError(message, fieldEl = null) {
-        if (errorEl) {
-            errorEl.textContent = message;
-            errorEl.classList.add("visible");
-        }
-        if (fieldEl) {
-            fieldEl.classList.add("input-error");
-        }
+        errorEl.textContent = message;
+        errorEl.classList.add("visible");
+        if (fieldEl) fieldEl.classList.add("input-error");
     }
 
     function clearError() {
-        if (errorEl) {
-            errorEl.textContent = "";
-            errorEl.classList.remove("visible");
-        }
-        dayInput.classList.remove("input-error");
-        monthSelect.classList.remove("input-error");
-        yearInput.classList.remove("input-error");
+        errorEl.textContent = "";
+        errorEl.classList.remove("visible");
+        document.querySelectorAll(".input-field.input-error").forEach(el => el.classList.remove("input-error"));
     }
 
-    [dayInput, monthSelect, yearInput].forEach((el) => {
+    [dayInput, yearInput, customGenderInput].forEach(el => {
         el.addEventListener("input", clearError);
+    });
+    [monthSelect, genderSelect].forEach(el => {
         el.addEventListener("change", clearError);
     });
 
-    /* ================= CRYPTO ALPHANUMERIC & USRP (U_sec) ================= */
-    function generateAlphanumeric(length) {
-        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-        let result = "";
-        if (window.crypto && window.crypto.getRandomValues) {
-            const arr = new Uint32Array(length);
-            window.crypto.getRandomValues(arr);
-            for (let i = 0; i < length; i++) {
-                result += chars[arr[i] % chars.length];
-            }
+    genderSelect.addEventListener("change", () => {
+        if (genderSelect.value === "Custom") {
+            customGenderGroup.style.display = "block";
+            setTimeout(() => customGenderInput.focus(), 50);
         } else {
-            for (let i = 0; i < length; i++) {
-                result += chars[Math.floor(Math.random() * chars.length)];
-            }
+            customGenderGroup.style.display = "none";
+            customGenderInput.value = "";
         }
-        return result;
-    }
+    });
 
+    /* ================= USRP (U_sec) HELPERS ================= */
     function readUsrpMap() {
         try {
             const parsed = JSON.parse(localStorage.getItem("usrp_map") || "{}");
@@ -349,78 +372,55 @@
         return map[sessionId] ? String(map[sessionId]) : "";
     }
 
-    function saveLocalUSec(sessionId, uSec) {
-        if (!sessionId || !uSec) return;
-        const map = readUsrpMap();
-        map[sessionId] = uSec;
-        localStorage.setItem("usrp_map", JSON.stringify(map));
+    function disableForm() {
+        [dayInput, monthSelect, yearInput, genderSelect, customGenderInput, continueBtn].forEach(el => {
+            el.disabled = true;
+        });
     }
 
-    /* ================= SESSION & USRP INIT ================= */
-    async function initSession() {
+    /* ================= INIT SESSION & USRP CHECK ================= */
+    async function initBirthdayPage() {
         if (!session) {
-            session = generateAlphanumeric(25);
-            const uSec = generateAlphanumeric(50);
-            saveLocalUSec(session, uSec);
+            window.location.href = "name.html";
+            return;
+        }
 
-            try {
-                const newParams = new URLSearchParams(window.location.search);
-                newParams.set("session", session);
-                if (theme) newParams.set("theme", theme);
-                const newUrl = `${window.location.pathname}?${newParams.toString()}`;
-                window.history.replaceState({}, "", newUrl);
-            } catch (err) {
-                console.warn("Unable to update URL via replaceState:", err);
+        try {
+            const sessionSnap = await getDoc(doc(db, "ASPX Keys", session));
+            if (!sessionSnap.exists()) {
+                window.location.href = "name.html";
+                return;
             }
 
-            try {
-                await setDoc(doc(db, "ASPX Keys", session), {
-                    Created_ON: new Date(),
-                    U_sec: uSec
-                }, { merge: true });
-            } catch (err) {
-                console.error("Session write error:", err);
-            }
-        } else {
-            try {
-                const sessionRef = doc(db, "ASPX Keys", session);
-                const sessionSnap = await getDoc(sessionRef);
+            const sessionData = sessionSnap.data();
 
-                if (sessionSnap.exists()) {
-                    const sessionData = sessionSnap.data();
-                    const serverUSec = sessionData["U_sec"] ? String(sessionData["U_sec"]).trim() : "";
-
-                    if (serverUSec) {
-                        const localUSec = getLocalUSec(session);
-                        if (!localUSec || localUSec !== serverUSec) {
-                            isSessionBlockedByUsrp = true;
-                            dayInput.disabled = true;
-                            monthSelect.disabled = true;
-                            yearInput.disabled = true;
-                            continueBtn.disabled = true;
-                            showError("Security verification failed: Unauthorized device for this session.");
-                            return;
-                        }
-                    } else {
-                        const uSec = getLocalUSec(session) || generateAlphanumeric(50);
-                        saveLocalUSec(session, uSec);
-                        await setDoc(sessionRef, { U_sec: uSec }, { merge: true });
-                    }
-                } else {
-                    const uSec = getLocalUSec(session) || generateAlphanumeric(50);
-                    saveLocalUSec(session, uSec);
-                    await setDoc(sessionRef, {
-                        Created_ON: new Date(),
-                        U_sec: uSec
-                    }, { merge: true });
+            // USRP Verification
+            const serverUSec = sessionData["U_sec"] ? String(sessionData["U_sec"]).trim() : "";
+            if (serverUSec) {
+                const localUSec = getLocalUSec(session);
+                if (!localUSec || localUSec !== serverUSec) {
+                    isSessionBlockedByUsrp = true;
+                    disableForm();
+                    showError("Security verification failed: Unauthorized device for this session.");
+                    return;
                 }
-            } catch (err) {
-                console.error("USRP session check failed:", err);
             }
+
+            const firstName = String(sessionData["First Name"] || "").trim();
+            document.getElementById("headingText").textContent = firstName
+                ? `Hi, ${firstName} Lets Know more about you`
+                : "Hi, Lets Know more about you";
+
+            if (firstName) {
+                document.title = `Hi, ${firstName}`;
+            }
+        } catch (err) {
+            console.error("Failed to load session:", err);
+            showError("Database connection error. Please try again.");
         }
     }
 
-    initSession();
+    initBirthdayPage();
 
     /* ================= DATE VALIDATION & SUBMIT ================= */
     function isValidCalendarDate(day, month, year) {
@@ -428,25 +428,16 @@
         if (!Number.isInteger(day) || !Number.isInteger(month) || !Number.isInteger(year)) return false;
         if (year < 1900 || year > currentYear) return false;
         if (month < 1 || month > 12) return false;
-        if (day < 1 || day > 31) return false;
 
         const d = new Date(year, month - 1, day);
-        if (
-            d.getFullYear() !== year ||
-            d.getMonth() !== month - 1 ||
-            d.getDate() !== day
-        ) {
+        if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) {
             return false;
         }
-
-        const today = new Date();
-        today.setHours(23, 59, 59, 999);
-        if (d > today) return false;
-
+        if (d > new Date()) return false;
         return true;
     }
 
-    async function submitBirthday() {
+    async function submitBasicInfo() {
         if (isSessionBlockedByUsrp) {
             showError("Security verification failed: Unauthorized device for this session.");
             return;
@@ -454,107 +445,91 @@
 
         clearError();
 
-        const dayRaw = dayInput.value.trim();
-        const monthRaw = monthSelect.value.trim();
-        const yearRaw = yearInput.value.trim();
+        const dayStr = dayInput.value.trim();
+        const monthStr = monthSelect.value.trim();
+        const yearStr = yearInput.value.trim();
 
-        if (!dayRaw || !/^\d{1,2}$/.test(dayRaw)) {
-            showError("Please enter a valid day (1–31).", dayInput);
+        if (!dayStr || !/^\d+$/.test(dayStr)) {
+            showError("Please enter a valid day.", dayInput);
             dayInput.focus();
             return;
         }
-
-        if (!monthRaw) {
+        if (!monthStr) {
             showError("Please select your birth month.", monthSelect);
             monthSelect.focus();
             return;
         }
-
-        if (!yearRaw || !/^\d{4}$/.test(yearRaw)) {
+        if (!yearStr || !/^\d{4}$/.test(yearStr)) {
             showError("Please enter a valid 4-digit year.", yearInput);
             yearInput.focus();
             return;
         }
 
-        const day = parseInt(dayRaw, 10);
-        const month = parseInt(monthRaw, 10);
-        const year = parseInt(yearRaw, 10);
+        const day = parseInt(dayStr, 10);
+        const month = parseInt(monthStr, 10);
+        const year = parseInt(yearStr, 10);
 
         if (!isValidCalendarDate(day, month, year)) {
-            showError("Please enter a valid birthday.", dayInput);
-            monthSelect.classList.add("input-error");
-            yearInput.classList.add("input-error");
+            showError("Please enter a valid date of birth.", dayInput);
             return;
         }
 
-        const formattedDob = `${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}/${year}`;
+        let genderValue = genderSelect.value.trim();
+        if (!genderValue) {
+            showError("Please select your gender.", genderSelect);
+            genderSelect.focus();
+            return;
+        }
+        if (genderValue === "Custom") {
+            const customVal = customGenderInput.value.trim();
+            if (!customVal) {
+                showError("Please enter your gender.", customGenderInput);
+                customGenderInput.focus();
+                return;
+            }
+            genderValue = customVal;
+        }
+
+        const dd = String(day).padStart(2, "0");
+        const mm = String(month).padStart(2, "0");
+        const formattedDob = `${dd}/${mm}/${year}`;
 
         continueBtn.disabled = true;
         continueBtn.textContent = "Saving...";
 
         try {
-            if (!session) {
-                session = generateAlphanumeric(25);
-            }
-
-            const uSec = getLocalUSec(session) || generateAlphanumeric(50);
-            saveLocalUSec(session, uSec);
-
             await setDoc(
                 doc(db, "ASPX Keys", session),
                 {
                     "Date of Birth": formattedDob,
-                    "U_sec": uSec
+                    "Gender": genderValue
                 },
                 { merge: true }
             );
 
-            // Redirect to next step transferring only session ID (plus theme if present)
-            let nextUrl = `gender?session=${encodeURIComponent(session)}`;
-            if (theme) nextUrl += `&theme=${encodeURIComponent(theme)}`;
+            const nextUrl = theme
+                ? `${NEXT_SIGNUP_PAGE}?session=${encodeURIComponent(session)}&theme=${encodeURIComponent(theme)}`
+                : `${NEXT_SIGNUP_PAGE}?session=${encodeURIComponent(session)}`;
+
             window.location.href = nextUrl;
-        } catch (error) {
-            console.error("Birthday save error:", error);
+        } catch (err) {
+            console.error("Save error:", err);
             showError("Database connection error. Please try again.");
             continueBtn.disabled = false;
             continueBtn.textContent = "Continue";
         }
     }
 
-    /* ================= EVENTS ================= */
-    dayInput.addEventListener("input", () => {
-        dayInput.value = dayInput.value.replace(/\D/g, "");
-        if (dayInput.value.length === 2) {
-            monthSelect.focus();
-        }
-    });
+    continueBtn.addEventListener("click", submitBasicInfo);
 
-    yearInput.addEventListener("input", () => {
-        yearInput.value = yearInput.value.replace(/\D/g, "");
+    [dayInput, yearInput, customGenderInput].forEach(el => {
+        el.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                submitBasicInfo();
+            }
+        });
     });
-
-    dayInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-            e.preventDefault();
-            monthSelect.focus();
-        }
-    });
-
-    monthSelect.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-            e.preventDefault();
-            yearInput.focus();
-        }
-    });
-
-    yearInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-            e.preventDefault();
-            submitBirthday();
-        }
-    });
-
-    continueBtn.addEventListener("click", submitBirthday);
 </script>
 
 </body>
