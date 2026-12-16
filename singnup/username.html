@@ -3,58 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Your Username</title>
+    <title>Choose Your Username</title>
+    <link id="favicon" rel="icon" type="image/png" href="https://raw.githubusercontent.com/knox-app/cloud/d235b91b67a58037117f8f0c2d1391ffd209a463/logo/ca81fecf-2d54-4aea-8de0-f189a43e1002.png">
+    <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/knox-app/cloud/d235b91b67a58037117f8f0c2d1391ffd209a463/logo/ca81fecf-2d54-4aea-8de0-f189a43e1002.png">
     <style>
-        /* CSS Variables for Real-time Theme Switching */
         :root {
             --bg-color: #ffffff;
-            --text-color: #000000;
-            --sub-text: #6e6e73;
-            --input-border: #d1d1d6;
-            --label-color: #6e6e73;
-            --btn-bg: #000000;
+            --text-primary: #000000;
+            --text-secondary: #555555;
+            --input-border: #dddddd;
+            --input-focus: #000000;
+            --input-bg: #ffffff;
+            --btn-bg: #111111;
             --btn-text: #ffffff;
-            --error-color: #d93025;
+            --btn-hover: #333333;
+            --error-text: #d93025;
         }
 
-        /* Dark Mode Override (Updates instantly without reload) */
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg-color: #000000;
-                --text-color: #ffffff;
-                --sub-text: #a1a1a6;
-                --input-border: #555555;
-                --label-color: #a1a1a6;
-                --btn-bg: #ffffff;
-                --btn-text: #000000;
-                --error-color: #ff6b6b;
-            }
-        }
-
-        /* Explicit theme override via ?theme=dark or ?theme=light in URL */
-        html[data-theme="dark"] {
+        body.dark {
             --bg-color: #000000;
-            --text-color: #ffffff;
-            --sub-text: #a1a1a6;
-            --input-border: #555555;
-            --label-color: #a1a1a6;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --input-border: #3a3a3a;
+            --input-focus: #ffffff;
+            --input-bg: #000000;
             --btn-bg: #ffffff;
             --btn-text: #000000;
-            --error-color: #ff6b6b;
+            --btn-hover: #e0e0e0;
+            --error-text: #ff8a80;
         }
 
-        html[data-theme="light"] {
-            --bg-color: #ffffff;
-            --text-color: #000000;
-            --sub-text: #6e6e73;
-            --input-border: #d1d1d6;
-            --label-color: #6e6e73;
-            --btn-bg: #000000;
-            --btn-text: #ffffff;
-            --error-color: #d93025;
-        }
-
-        /* Universal Box Sizing to prevent unwanted scrolling from padding */
         *, *::before, *::after {
             box-sizing: border-box;
         }
@@ -62,110 +40,103 @@
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             display: flex;
-            flex-direction: column;
             align-items: center;
-            justify-content: center; 
+            justify-content: center;
             min-height: 100vh;
             margin: 0;
-            padding: 40px 20px;
             background-color: var(--bg-color);
-            color: var(--text-color);
-            transition: background-color 0.3s, color 0.3s;
-            overflow-y: auto; /* Only scroll if screen is extremely tiny */
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
         .container {
-            width: 100%;
+            width: 90%;
             max-width: 400px;
+            padding: 20px;
             text-align: center;
+        }
+
+        .eyebrow {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
         }
 
         h1 {
-            font-size: 32px;
+            font-size: 28px;
             font-weight: 600;
-            margin-bottom: 10px;
-            text-align: center;
-            /* Force text to max 2 lines */
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            margin: 0 0 10px;
+            color: var(--text-primary);
+            line-height: 1.3;
         }
 
         .sub-text {
-            color: var(--sub-text);
-            font-size: 16px;
+            color: var(--text-secondary);
+            font-size: 15px;
             line-height: 1.5;
-            margin-bottom: 30px;
-            text-align: center;
+            margin: 0 0 24px;
+        }
+
+        .error-banner {
+            display: none;
+            color: var(--error-text);
+            font-size: 13.5px;
+            line-height: 1.4;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .error-banner.visible {
+            display: block;
         }
 
         .input-group {
             position: relative;
-            margin-bottom: 5px;
+            margin-bottom: 10px;
             text-align: left;
         }
 
-        label {
+        .input-group label {
             position: absolute;
             top: -10px;
-            left: 12px;
+            left: 15px;
             background: var(--bg-color);
-            padding: 0 4px;
+            padding: 0 5px;
             font-size: 12px;
-            color: var(--label-color);
+            color: var(--text-secondary);
             z-index: 1;
-            transition: background 0.3s;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
-        .input-wrapper {
-            display: flex;
-            align-items: center;
-            border: 1px solid var(--input-border);
-            border-radius: 24px;
-            padding: 12px 16px;
-            height: 56px;
-            background: var(--bg-color);
-            transition: border-color 0.3s, background 0.3s;
-        }
-
-        .input-wrapper:focus-within {
-            border-color: var(--text-color);
-            border-width: 2px;
-        }
-
-        input {
-            border: none;
-            outline: none;
-            font-size: 17px;
+        .input-field {
             width: 100%;
-            background: transparent;
-            color: var(--text-color);
+            padding: 16px;
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            transition: border-color 0.2s, background-color 0.3s, color 0.3s;
         }
 
-        .domain-suffix {
-            color: #8e8e93;
-            font-size: 17px;
-            margin-left: 4px;
-            white-space: nowrap;
+        .input-field:focus {
+            border-color: var(--input-focus);
+        }
+
+        .input-field.input-error {
+            border-color: var(--error-text);
         }
 
         .instruction-text {
-            font-size: 13px;
-            color: var(--sub-text);
+            font-size: 12.5px;
+            color: var(--text-secondary);
             text-align: left;
             margin-top: 8px;
-            margin-left: 5px;
-        }
-
-        .error-message {
-            color: var(--error-color);
-            font-size: 14px;
-            margin-top: 8px;
-            display: none;
-            text-align: left;
-            margin-left: 5px;
+            padding-left: 4px;
+            line-height: 1.4;
         }
 
         .next-btn {
@@ -173,13 +144,17 @@
             background-color: var(--btn-bg);
             color: var(--btn-text);
             border: none;
-            border-radius: 40px;
+            border-radius: 30px;
             padding: 16px;
-            font-size: 18px;
+            font-size: 16px;
             font-weight: 500;
-            margin-top: 30px;
+            margin-top: 22px;
             cursor: pointer;
-            transition: opacity 0.2s, background-color 0.3s, color 0.3s;
+            transition: background-color 0.2s, color 0.2s, opacity 0.2s;
+        }
+
+        .next-btn:hover:not(:disabled) {
+            background-color: var(--btn-hover);
         }
 
         .next-btn:disabled {
@@ -191,34 +166,34 @@
 <body>
 
     <div class="container">
-        <h1 id="mainTitle">How you’ll sign in</h1>
-        <p id="subTitle" class="sub-text">Create an email address for signing in to your Perplexity Account</p>
+        <div class="eyebrow">Create Account</div>
+        <h1 id="mainTitle">How you'll sign in</h1>
+        <p id="subTitle" class="sub-text">Create a username for signing in to your account.</p>
+
+        <div id="errorMessage" class="error-banner" role="alert" aria-live="polite"></div>
 
         <div class="input-group">
-            <label>Username</label>
-            <div class="input-wrapper">
-                <input type="text" id="usernameInput" placeholder="Username" autocomplete="off">
-                <span class="domain-suffix">@perplexity.com</span>
-            </div>
-            <div id="instruction" class="instruction-text">You can use letters, numbers & periods</div>
-            <div id="errorMsg" class="error-message">That username is taken. Try another.</div>
+            <label for="usernameInput">Username</label>
+            <input type="text" id="usernameInput" class="input-field" placeholder="" autocomplete="username" autocapitalize="none">
+            <div id="instruction" class="instruction-text">You can use letters, numbers, and . _ -</div>
         </div>
 
         <button id="nextBtn" class="next-btn" disabled>Next</button>
     </div>
 
-    <script>
-        (function() {
-            var params = new URLSearchParams(window.location.search);
-            var theme = params.get('theme');
-            if (theme === 'dark' || theme === 'light') {
-                document.documentElement.setAttribute('data-theme', theme);
-            }
-        })();
-    </script>
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, doc, updateDoc, getDoc, collection, query, where, getDocs, limit } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            getDoc,
+            collection,
+            query,
+            where,
+            getDocs,
+            limit
+        } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDPm2za3Ho0Hd8Henuhq0KxAHyUQh-Hi-U",
@@ -236,148 +211,228 @@
 
         const usernameInput = document.getElementById('usernameInput');
         const nextBtn = document.getElementById('nextBtn');
-        const errorMsg = document.getElementById('errorMsg');
-        const instructionText = document.getElementById('instruction');
+        const errorEl = document.getElementById('errorMessage');
         const mainTitle = document.getElementById('mainTitle');
         const subTitle = document.getElementById('subTitle');
 
         const urlParams = new URLSearchParams(window.location.search);
-        const sessionId = urlParams.get('session');
-        
-        // Dynamic Text Setup based on "kids" type
-        async function configurePageContent() {
+        const rawSession = urlParams.get('session');
+        const sessionId = rawSession ? rawSession.trim() : '';
+        const theme = urlParams.get('theme') ? urlParams.get('theme').toLowerCase() : null;
+        let isSessionBlockedByUsrp = false;
+
+        /* ================= LIVE THEME ================= */
+        const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+        function applyTheme() {
+            if (theme === "dark" || theme === "d") {
+                document.body.classList.add("dark");
+                return;
+            }
+            if (theme === "light" || theme === "l") {
+                document.body.classList.remove("dark");
+                return;
+            }
+            document.body.classList.toggle("dark", mediaQuery.matches);
+        }
+
+        applyTheme();
+        mediaQuery.addEventListener("change", () => {
+            if (!theme) applyTheme();
+        });
+
+        /* ================= INLINE ERROR HELPERS ================= */
+        function showError(message) {
+            errorEl.textContent = message;
+            errorEl.classList.add('visible');
+            usernameInput.classList.add('input-error');
+        }
+
+        function clearError() {
+            errorEl.textContent = '';
+            errorEl.classList.remove('visible');
+            usernameInput.classList.remove('input-error');
+        }
+
+        /* ================= USRP (U_sec) HELPERS ================= */
+        function readUsrpMap() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem('usrp_map') || '{}');
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch {
+                return {};
+            }
+        }
+
+        function getLocalUSec(sid) {
+            if (!sid) return '';
+            const map = readUsrpMap();
+            return map[sid] ? String(map[sid]) : '';
+        }
+
+        /* ================= USERNAME VALIDATION (a-z, 0-9, . _ -) ================= */
+        function validateUsername(rawVal) {
+            const val = rawVal.toLowerCase().trim();
+            if (!val) {
+                return { valid: false, reason: '' };
+            }
+            if (!/^[a-z0-9._-]+$/.test(val)) {
+                return {
+                    valid: false,
+                    reason: "Only letters (a-z), numbers (0-9), and . _ - are allowed."
+                };
+            }
+            if (val.startsWith('.') || val.endsWith('.') || val.includes('..')) {
+                return {
+                    valid: false,
+                    reason: "Username cannot start or end with a period, or use consecutive periods."
+                };
+            }
+            return { valid: true, value: val };
+        }
+
+        /* ================= INIT SESSION, USRP CHECK & KIDS COPY ================= */
+        async function initUsernamePage() {
+            if (!sessionId) {
+                window.location.href = 'name.html';
+                return;
+            }
+
             let type = urlParams.get('type');
             let firstName = urlParams.get('firstName') || urlParams.get('name');
             let gender = urlParams.get('gender');
 
-            // Fallback: If not passed via URL, check the Firestore database doc linked to sessionId
-            if (!type && sessionId) {
-                try {
-                    const docRef = doc(db, "ASPX Keys", sessionId);
-                    const docSnap = await getDoc(docRef);
-                    if (docSnap.exists()) {
-                        const data = docSnap.data();
-                        type = data["Type"];
-                        if (!firstName) firstName = data["First Name"];
-                        if (!gender) gender = data["Gender"];
-                    }
-                } catch (err) {
-                    console.error("Failed to fetch session data for styling:", err);
+            try {
+                const docSnap = await getDoc(doc(db, "ASPX Keys", sessionId));
+                if (!docSnap.exists()) {
+                    window.location.href = 'name.html';
+                    return;
                 }
+
+                const data = docSnap.data();
+
+                // USRP Verification
+                const serverUSec = data["U_sec"] ? String(data["U_sec"]).trim() : "";
+                if (serverUSec) {
+                    const localUSec = getLocalUSec(sessionId);
+                    if (!localUSec || localUSec !== serverUSec) {
+                        isSessionBlockedByUsrp = true;
+                        usernameInput.disabled = true;
+                        nextBtn.disabled = true;
+                        showError("Security verification failed: Unauthorized device for this session.");
+                        return;
+                    }
+                }
+
+                if (!type) type = data["Type"];
+                if (!firstName) firstName = data["First Name"];
+                if (!gender) gender = data["Gender"];
+            } catch (err) {
+                console.error("Failed to fetch session data:", err);
+                showError("Database connection error. Please try again.");
             }
 
-            // Apply updates if type is kids
-            if (type === 'kids') {
+            if (String(type || '').toLowerCase() === 'kids') {
                 const nameDisplay = firstName || 'User';
                 const gndr = (gender || 'male').toLowerCase();
-                
                 const subject = gndr === 'female' ? 'She' : 'He';
                 const possessive = gndr === 'female' ? 'her' : 'his';
 
-                // Use <br> to ensure it cleanly wraps to two lines
                 mainTitle.innerHTML = `Choose how<br>${nameDisplay} will sign in`;
-                subTitle.innerText = `${subject} will use this email to sign in to ${possessive} Perplexity Account`;
+                subTitle.innerText = `${subject} will use this username to sign in to ${possessive} account.`;
             }
         }
-        
-        configurePageContent();
 
-        // Validation - Allow typing anything, but flag errors if symbols are used
-        usernameInput.addEventListener('input', (e) => {
-            const val = e.target.value.toLowerCase();
-            const isValid = /^[a-z0-9.]+$/.test(val);
+        initUsernamePage();
 
-            if (val.length === 0) {
-                errorMsg.style.display = 'none';
-                instructionText.style.display = 'block';
+        /* ================= LIVE INPUT VALIDATION ================= */
+        usernameInput.addEventListener('input', () => {
+            if (isSessionBlockedByUsrp) return;
+
+            const raw = usernameInput.value;
+            if (!raw.trim()) {
+                clearError();
                 nextBtn.disabled = true;
-            } else if (!isValid) {
-                errorMsg.innerText = "Only letters (A-Z), numbers (0-9), and periods (.) are allowed.";
-                errorMsg.style.display = 'block';
-                instructionText.style.display = 'none';
-                nextBtn.disabled = true; // Disable Next until they fix it
+                return;
+            }
+
+            const check = validateUsername(raw);
+            if (!check.valid) {
+                showError(check.reason);
+                nextBtn.disabled = true;
             } else {
-                errorMsg.style.display = 'none';
-                instructionText.style.display = 'block';
-                nextBtn.disabled = false; // Enable if valid
+                clearError();
+                nextBtn.disabled = false;
             }
         });
 
-        // Logic for handling the "Next" action
+        /* ================= SUBMIT ================= */
         async function handleNext() {
-            const username = usernameInput.value.toLowerCase().trim();
-            if (!username || !/^[a-z0-9.]+$/.test(username)) return;
+            if (isSessionBlockedByUsrp) {
+                showError("Security verification failed: Unauthorized device for this session.");
+                return;
+            }
 
-            const fullEmail = username + "@perplexity.com";
+            const check = validateUsername(usernameInput.value);
+            if (!check.valid) {
+                if (check.reason) showError(check.reason);
+                return;
+            }
+
+            const username = check.value;
             nextBtn.disabled = true;
-            nextBtn.innerText = "Processing...";
-            errorMsg.style.display = 'none';
-            instructionText.style.display = 'block';
+            nextBtn.innerText = "Checking...";
+            clearError();
 
             try {
-                // Query both collections in parallel using limit(1) for speed
-                const aspxQuery = query(collection(db, "ASPX Keys"), where("Email", "==", fullEmail), limit(1));
-                const uarmQuery = query(collection(db, "UARM"), where("Email", "==", fullEmail), limit(1));
+                const aspxUsernameQuery = query(collection(db, "ASPX Keys"), where("Username", "==", username), limit(1));
+                const uarmUsernameQuery = query(collection(db, "UARM"), where("Username", "==", username), limit(1));
 
-                const [aspxSnapshot, uarmSnapshot] = await Promise.all([
-                    getDocs(aspxQuery),
-                    getDocs(uarmQuery)
+                const [aspxSnap, uarmSnap] = await Promise.all([
+                    getDocs(aspxUsernameQuery),
+                    getDocs(uarmUsernameQuery)
                 ]);
 
-                let isEmailTaken = false;
-
-                // Check "ASPX Keys" results
-                aspxSnapshot.forEach((doc) => {
-                    if (doc.id !== sessionId) {
-                        isEmailTaken = true;
-                    }
-                });
-
-                // Check "UARM" results if not already found taken
-                if (!isEmailTaken) {
-                    uarmSnapshot.forEach((doc) => {
-                        if (doc.id !== sessionId) {
-                            isEmailTaken = true;
-                        }
-                    });
+                let isTaken = false;
+                aspxSnap.forEach((d) => { if (d.id !== sessionId) isTaken = true; });
+                if (!isTaken) {
+                    uarmSnap.forEach((d) => { if (d.id !== sessionId) isTaken = true; });
                 }
 
-                if (isEmailTaken) {
-                    errorMsg.innerText = "That username is taken. Try another.";
-                    errorMsg.style.display = 'block';
-                    instructionText.style.display = 'none';
+                if (isTaken) {
+                    showError("That username is taken. Try another.");
                     nextBtn.disabled = false;
                     nextBtn.innerText = "Next";
-                } else {
-                    // If available, update database and redirect
-                    if (sessionId) {
-                        const docRef = doc(db, "ASPX Keys", sessionId);
-                        await updateDoc(docRef, {
-                            "Email": fullEmail,
-                            updatedAt: new Date().toLocaleString('en-US', { timeZone: 'UTC', hour12: true }) + " UTC+5:30"
-                        });
-                        
-                        // Redirect to 4.html with only the session ID
-                        window.location.href = `password?session=${sessionId}`;
-                    } else {
-                        alert("Error: Session ID missing.");
-                        nextBtn.disabled = false;
-                        nextBtn.innerText = "Next";
-                    }
+                    return;
                 }
+
+                await setDoc(
+                    doc(db, "ASPX Keys", sessionId),
+                    {
+                        "Username": username,
+                        "updatedAt": new Date()
+                    },
+                    { merge: true }
+                );
+
+                const nextUrl = theme
+                    ? `password?session=${encodeURIComponent(sessionId)}&theme=${encodeURIComponent(theme)}`
+                    : `password?session=${encodeURIComponent(sessionId)}`;
+
+                window.location.href = nextUrl;
             } catch (error) {
                 console.error("Database Error:", error);
+                showError("Database connection error. Please try again.");
                 nextBtn.disabled = false;
                 nextBtn.innerText = "Next";
             }
         }
 
-        // Click event
         nextBtn.addEventListener('click', handleNext);
 
-        // Enter key event
         usernameInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !nextBtn.disabled) {
+                e.preventDefault();
                 handleNext();
             }
         });
